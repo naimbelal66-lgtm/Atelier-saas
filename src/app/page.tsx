@@ -1883,7 +1883,7 @@ export default function HomePage() {
                   <div
                     key={doc.id}
                     style={{
-                      border: "1px solid #e2e8f0",
+                      border:"1.5px solid #334155",
                       borderRadius: "12px",
                       padding: "14px",
                       background: "#ffffff",
@@ -1899,7 +1899,7 @@ export default function HomePage() {
                         justifyContent: "space-between",
                         alignItems: "center",
                         gap: "8px",
-                        borderBottom: "1px solid #f1f5f9",
+                        borderBottom: "1.5px solid #334155",
                         paddingBottom: "8px",
                       }}
                     >
