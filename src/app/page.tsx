@@ -2277,26 +2277,9 @@ export default function HomePage() {
               </tbody>
             </table>
           </div>
-                            className="btn-secondary"
-                            style={{
-                              padding: "5px 8px",
-                              fontSize: "11px",
-                              color: "#dc2626",
-                            }}
-                          >
-                            {t.deleteBtn}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </section>
-      </main>
-
+          </section>
+         </main>
+                      
       {/* نافذة إعدادات وهوية الورشة */}
       {showSettingsModal && (
         <div
