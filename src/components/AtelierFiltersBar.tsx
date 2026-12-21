@@ -4,6 +4,7 @@ import React from "react";
 
 interface AtelierFiltersBarProps {
   t: Record<string, any>;
+  onExportCsv?: () => void;
   [key: string]: any;
 }
 
@@ -15,6 +16,7 @@ export default function AtelierFiltersBar(props: AtelierFiltersBarProps) {
   setFilterTab,
   searchQuery,
   setSearchQuery,
+  onExportCsv,
   ...rest
 } = props;
   const filterState: Record<string, any> = { t, ...rest };
@@ -64,6 +66,53 @@ export default function AtelierFiltersBar(props: AtelierFiltersBarProps) {
               fontSize: "13px",
             }}
           />
+          {/* ... هنا يوجد كود أزرار الفلاتر وحقل البحث searchQuery ... */}
+          <button
+  type="button"
+  onClick={() => {
+    if (typeof onExportCsv === "function") {
+      onExportCsv();
+      return;
+    }
+    const rows = Array.isArray(rest.filteredDocs) ? rest.filteredDocs : [];
+    const headers = ["Num", "Type", "Client", "Total", "Paid", "Remaining", "Status"];
+    const csvLines = [
+      headers.join(";"),
+      ...rows.map((doc: any) =>
+        [
+          doc?.doc_number ?? doc?.number ?? "",
+          doc?.doc_type ?? doc?.type ?? "",
+          doc?.client_name ?? doc?.client ?? "",
+          doc?.total ?? 0,
+          doc?.paid_amount ?? doc?.paid ?? 0,
+          doc?.remaining_amount ?? doc?.remaining ?? 0,
+          doc?.status ?? "",
+        ]
+          .map((val) => `"${String(val).replace(/"/g, '""')}"`)
+          .join(";")
+      ),
+    ];
+    const blob = new Blob(["\uFEFF" + csvLines.join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `atelier-documents-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }}
+  style={{
+    padding: "8px 14px",
+    borderRadius: "8px",
+    border: "1px solid #d1d5db",
+    background: "#ffffff",
+    cursor: "pointer",
+    fontWeight: 600,
+  }}
+>
+  Export CSV
+</button>
         </section>
     </>
   );
