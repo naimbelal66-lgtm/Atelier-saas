@@ -74,6 +74,14 @@ export default function AtelierFiltersBar(props: AtelierFiltersBarProps) {
     onExportCsv();
     return;
   }
+  const splitClientAndPhone = (rawClient: string) => {
+  const cleaned = String(rawClient || "").trim();
+  const match = cleaned.match(/(\+?\d[\d\s-]{6,})$/);
+  if (!match) return { client: cleaned, phone: "" };
+  const phone = match[1].trim();
+  const client = cleaned.slice(0, match.index).replace(/[-–/|•\s]+$/g, "").trim();
+  return { client, phone };
+};
 
   const candidateRows =
     rest.filteredDocs ??
@@ -101,19 +109,22 @@ export default function AtelierFiltersBar(props: AtelierFiltersBarProps) {
       const cells = Array.from(tr.querySelectorAll("td")).map((td) =>
         (td.textContent || "").trim()
       );
-      return [
-        cells[0] ?? "",
-        cells[1] ?? "",
-        cells[2] ?? "",
-        cells[3] ?? "",
-        cells[4] ?? "",
-        cells[5] ?? "",
-        cells[6] ?? "",
-      ];
+    
+       const { client, phone } = splitClientAndPhone(cells[2] ?? "");
+return [
+  cells[0] ?? "",
+  cells[1] ?? "",
+  client,
+  phone,
+  cells[3] ?? "",
+  cells[4] ?? "",
+  cells[5] ?? "",
+  cells[6] ?? "",
+];
     });
   }
 
-  const headers = ["Num", "Type", "Client", "Total", "Paid", "Remaining", "Status"];
+  const headers = ["Num", "Type", "Client", "Phone", "Total", "Paid", "Remaining", "Status"];
   const csvLines = [
     headers.join(";"),
     ...rows.map((r) =>
