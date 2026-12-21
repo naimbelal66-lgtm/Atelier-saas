@@ -70,38 +70,67 @@ export default function AtelierFiltersBar(props: AtelierFiltersBarProps) {
           <button
   type="button"
   onClick={() => {
-    if (typeof onExportCsv === "function") {
-      onExportCsv();
-      return;
-    }
-    const rows = Array.isArray(rest.filteredDocs) ? rest.filteredDocs : [];
-    const headers = ["Num", "Type", "Client", "Total", "Paid", "Remaining", "Status"];
-    const csvLines = [
-      headers.join(";"),
-      ...rows.map((doc: any) =>
-        [
-          doc?.doc_number ?? doc?.number ?? "",
-          doc?.doc_type ?? doc?.type ?? "",
-          doc?.client_name ?? doc?.client ?? "",
-          doc?.total ?? 0,
-          doc?.paid_amount ?? doc?.paid ?? 0,
-          doc?.remaining_amount ?? doc?.remaining ?? 0,
-          doc?.status ?? "",
-        ]
-          .map((val) => `"${String(val).replace(/"/g, '""')}"`)
-          .join(";")
-      ),
-    ];
-    const blob = new Blob(["\uFEFF" + csvLines.join("\n")], {
-      type: "text/csv;charset=utf-8;",
+  if (typeof onExportCsv === "function") {
+    onExportCsv();
+    return;
+  }
+
+  const candidateRows =
+    rest.filteredDocs ??
+    rest.filteredDocuments ??
+    rest.documents ??
+    rest.docs ??
+    [];
+
+  let rows: any[][] = [];
+
+  if (Array.isArray(candidateRows) && candidateRows.length > 0) {
+    rows = candidateRows.map((doc: any) => [
+      doc?.doc_number ?? doc?.number ?? doc?.docNumber ?? doc?.ref ?? "",
+      doc?.doc_type ?? doc?.type ?? doc?.docType ?? "",
+      doc?.client_name ?? doc?.client ?? doc?.clientName ?? "",
+      doc?.total ?? doc?.total_amount ?? doc?.amount ?? 0,
+      doc?.paid_amount ?? doc?.paid ?? doc?.deposit ?? 0,
+      doc?.remaining_amount ?? doc?.remaining ?? doc?.rest ?? 0,
+      doc?.status ?? "",
+    ]);
+  } else {
+    // احتياط: قراءة الصفوف الظاهرة مباشرة من جدول الصفحة
+    const trList = Array.from(document.querySelectorAll("table tbody tr"));
+    rows = trList.map((tr) => {
+      const cells = Array.from(tr.querySelectorAll("td")).map((td) =>
+        (td.textContent || "").trim()
+      );
+      return [
+        cells[0] ?? "",
+        cells[1] ?? "",
+        cells[2] ?? "",
+        cells[3] ?? "",
+        cells[4] ?? "",
+        cells[5] ?? "",
+        cells[6] ?? "",
+      ];
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `atelier-documents-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }}
+  }
+
+  const headers = ["Num", "Type", "Client", "Total", "Paid", "Remaining", "Status"];
+  const csvLines = [
+    headers.join(";"),
+    ...rows.map((r) =>
+      r.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(";")
+    ),
+  ];
+
+  const blob = new Blob(["\uFEFF" + csvLines.join("\n")], {
+    type: "text/csv;charset=utf-8;",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `atelier-documents-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}}
   style={{
     padding: "8px 14px",
     borderRadius: "8px",
